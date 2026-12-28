@@ -1,10 +1,12 @@
-# Host CRM Extension v0.4.6 — atualização por atividade no Kanban
+# Host CRM Extension v0.4.7 — classificação rápida no Kanban
+
+Atualização sobre a v0.4.6: título de oportunidade opcional, classificação individual ou em lote por confirmação curta, sem exigir preenchimento. Cartões sem título exibem apenas o indicador “Sem título”; a identificação comercial pode ser completada depois.
 
 Atualização sobre a v0.4.5: ordenação automática por última atividade da conversa, sem alterar tela inicial ou etapas. Correção preservada sobre a v0.4.4: correção do scroll e prévia da conversa no funil. Ajuste preservado sobre a v0.4.3: transcrição sob demanda e seleção múltipla. Ajuste preservado sobre a v0.4.2: agenda mensal dos retornos comerciais. Ajuste preservado da v0.4.1: nome e empresa locais, editáveis por contato, reutilizados em todas as oportunidades. Correção preservada da v0.4: contatos sem oportunidade voltam a aparecer na coluna Novo contato, sem criar registros comerciais fictícios. Atualização comercial sobre a v0.3. O motor WA-JS 4.8.6, adaptador e comunicação da v0.3 permanecem intactos; o IndexedDB foi ampliado sem excluir o histórico existente. Não altera o CRM interno com D-API.
 
 ## Instalação preservando a base atual
 1. Exporte o backup comercial na sua versão atual e copie a pasta da extensão.
-2. Extraia o ZIP. Copie **o conteúdo da pasta Host_CRM_v0.4.6 para a pasta original já carregada no Chrome**, mantendo o ID da extensão. Não desinstale a versão anterior.
+2. Extraia o ZIP. Copie **o conteúdo da pasta Host_CRM_v0.4.7 para a pasta original já carregada no Chrome**, mantendo o ID da extensão. Não desinstale a versão anterior.
 3. Em chrome://extensions, recarregue Host CRM. Recarregue WhatsApp Web e volte ao CRM. Use a mesma conta e apenas uma aba WhatsApp Web.
 4. Faça a primeira sincronização. A migração local é feita uma vez. Não copie o arquivo ZIP inteiro para o diretório de instalação; copie seu conteúdo extraído.
 5. Não volte a editar a mesma base com v0.3 após a migração. Mantenha uma cópia do backup anterior.
@@ -28,7 +30,7 @@ Atualização sobre a v0.4.5: ordenação automática por última atividade da c
 - Cada oportunidade tem título, unidade, etapa, observações, próxima ação, data de retorno e conclusão independente. Pode haver várias oportunidades inclusive na mesma unidade.
 - Clique no cartão do Kanban para editar, ou arraste para mudar somente sua etapa. Abrir conversa abre a conversa correspondente. A ficha de contato mantém empresa do cliente e anotações gerais separadas dos negócios.
 - Excluir uma oportunidade exige confirmação e não apaga contato ou histórico do WhatsApp.
-- O funil mostra oportunidades e cartões virtuais de contatos sem negociação na etapa Novo contato (ou na primeira etapa se Novo contato tiver sido excluída). Clique ou arraste um cartão novo para criar uma oportunidade; o formulário deve ser confirmado, e cancelar mantém o contato como novo. Ao salvar a primeira oportunidade, o cartão virtual desaparece e o cartão comercial assume seu lugar. Os cartões de novos contatos aparecem nos filtros Todas as unidades e Sem oportunidade, mas não em filtros de unidades específicas ou Sem unidade. O contador A classificar informa os novos contatos; Oportunidades conta somente registros comerciais reais. As tarefas são por oportunidade.
+- O funil mostra oportunidades e cartões virtuais de contatos sem negociação na etapa Novo contato (ou na primeira etapa se Novo contato tiver sido excluída). Clique para editar a ficha, ou arraste um cartão novo para classificar em uma confirmação curta; título e unidade são opcionais. Cancelar mantém o contato como novo. Ao salvar a primeira oportunidade, o cartão virtual desaparece e o cartão comercial assume seu lugar. Os cartões de novos contatos aparecem nos filtros Todas as unidades e Sem oportunidade, mas não em filtros de unidades específicas ou Sem unidade. O contador A classificar informa os novos contatos; Oportunidades conta somente registros comerciais reais. As tarefas são por oportunidade.
 
 ## Atualização por atividade
 - Cada coluna do funil ordena seus cartões pela última atividade de WhatsApp, da mais recente para a mais antiga, usando a data/hora da conversa sincronizada.
@@ -50,7 +52,7 @@ Atualização sobre a v0.4.5: ordenação automática por última atividade da c
 - Marque a caixa de seleção dos cartões desejados e arraste um dos cartões selecionados até a coluna de destino. Também é possível escolher a etapa na barra de seleção e clicar em Mover selecionados.
 - Selecionar todos visíveis respeita o filtro de unidade atual. A seleção é descartada ao trocar o filtro.
 - Oportunidades existentes mudam somente de etapa, preservando unidade, título, tarefas e contexto.
-- Para novos contatos ainda sem oportunidade, a movimentação em lote para outra etapa abre uma confirmação com título e unidade. Uma oportunidade é criada por contato somente após confirmação; cancelar não altera registros. Contatos movidos para a própria etapa de entrada permanecem sem oportunidade.
+- Para novos contatos ainda sem oportunidade, a movimentação em lote para outra etapa abre uma confirmação com título e unidade opcionais. Uma oportunidade é criada por contato somente após confirmação; cancelar não altera registros. Contatos movidos para a própria etapa de entrada permanecem sem oportunidade.
 - A movimentação combinada é validada antes de gravar, e contatos duplicados são bloqueados.
 
 ## Transcrição de áudio
@@ -78,7 +80,7 @@ Atualização sobre a v0.4.5: ordenação automática por última atividade da c
 ## Testes
 - Testes de contrato com WA-JS simulado e modelo comercial (migração, múltiplas oportunidades, filtros, edição, ordenação, exclusão protegida, envio, histórico, eventos, áudio).
 - Dois smokes DOM da versão anterior com jsdom/fake-indexeddb (incluindo nome/empresa, cadastro independente, persistência após sincronização, busca, entrada posterior de novo contato, filtro, cancelamento e arrastar/criar): migração, vínculo de ficha antiga, configurações, múltiplas oportunidades, filtro, reclassificação, tarefa, envio simulado, áudio e histórico.
-- Teste adicional de renderização e navegação da agenda com DOM simulado (31 testes Node no total, agora também com movimentação em lote, renderização de seleção transcrição com HTTP simulado, preservação de scroll horizontal/vertical prévia sem trocar de conversa e ordenação por atividade). Os smokes DOM completos e teste Chromium desta versão não foram executados por falta das dependências/binário no ambiente; o script tests/ui_agenda.py está incluído para homologação local com Playwright e Chromium.
+- Teste adicional de renderização e navegação da agenda com DOM simulado (34 testes Node no total, agora também com movimentação em lote, renderização de seleção transcrição com HTTP simulado, preservação de scroll horizontal/vertical prévia sem trocar de conversa e ordenação por atividade). Os smokes DOM completos e teste Chromium desta versão não foram executados por falta das dependências/binário no ambiente; o script tests/ui_agenda.py está incluído para homologação local com Playwright e Chromium.
 - Sintaxe dos scripts JavaScript e integridade do ZIP conferidas.
 - Teste ainda necessário no Chrome com sessão real autorizada; nenhum envio real realizado neste ambiente.
 - Para rodar testes Node: node --test tests/*.test.cjs. O smoke DOM (tests/ui_commercial.cjs e tests/ui_pending.cjs) requerem jsdom e fake-indexeddb no ambiente de desenvolvimento; não são necessários na instalação.

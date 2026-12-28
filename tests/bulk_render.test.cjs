@@ -20,3 +20,15 @@ test('voice message renders explicit transcribe action, saved text with source, 
  assert.equal(vm.runInContext('voiceUI({voice:true,id:"m",protected:true},true)',context),'');
  context.transcriptRows.m={text:'<fala>',provider:'local'};const html=vm.runInContext('voiceUI({voice:true,id:"m"},false)',context);assert.match(html,/Transcrição · API local/);assert.match(html,/&lt;fala>/);assert.doesNotMatch(html,/data-transcribe=/);
 });
+test('dragging a new contact opens a short confirmation with optional title and unit; existing cards move directly',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'../crm.js'),'utf8');
+ const html=fs.readFileSync(path.join(__dirname,'../crm.html'),'utf8');
+ const start=source.indexOf('function requestBulk('),end=source.indexOf("$('bulkClear').addEventListener",start);
+ const ids={};for(const id of ['bulkContext','bulkDialogTitle','bulkTitle','bulkUnit','bulkFeedback','bulkDialog'])ids[id]={value:'',textContent:'',innerHTML:'',open:false,showModal(){this.open=true;}};
+ const applied=[];const context={Commercial,db:Commercial.initial(),bulkPlan:null,$:id=>ids[id],E:s=>String(s??''),applyBulk:(items,stage)=>applied.push({items,stage})};vm.createContext(context);vm.runInContext(source.slice(start,end),context);
+ vm.runInContext("requestBulk([{kind:'contact',id:'c'}],'proposal')",context);
+ assert.equal(ids.bulkDialog.open,true);assert.equal(ids.bulkDialogTitle.textContent,'Mover contato');assert.match(ids.bulkContext.textContent,/Proposta enviada/);assert.equal(ids.bulkTitle.value,'');assert.match(ids.bulkUnit.innerHTML,/Sem unidade/);assert.equal(context.bulkPlan.stage,'proposal');
+ assert.doesNotMatch(html.match(/<input id="bulkTitle"[^>]+>/)[0],/\brequired\b/);
+ assert.doesNotMatch(html.match(/<input id="opTitle"[^>]+>/)[0],/\brequired\b/);
+ ids.bulkDialog.open=false;vm.runInContext("requestBulk([{kind:'opportunity',id:'o'}],'won')",context);assert.equal(ids.bulkDialog.open,false);assert.equal(applied[0].stage,'won');
+});

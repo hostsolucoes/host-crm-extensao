@@ -32,7 +32,7 @@ const Commercial=(()=>{
   if(!db.contacts[contactKey]||db.contacts[contactKey].linkedTo)throw Error('Contato indisponível.');
   const old=id?db.opportunities[id]:null;if(id&&(!old||old.contactKey!==contactKey))throw Error('Oportunidade não encontrada.');
   const unitId=text(values.unitId),stageId=text(values.stageId),title=text(values.title),action=text(values.action),due=text(values.due);
-  if(!title||title.length>150)throw Error('Informe um título de até 150 caracteres.');
+  if(title.length>150)throw Error('O título deve ter até 150 caracteres.');
   if(unitId&&!db.units.some(u=>u.id===unitId))throw Error('Unidade de negócio inválida.');
   if(!db.stages.some(s=>s.id===stageId))throw Error('Etapa inválida.');
   if(due&&!/^\d{4}-\d{2}-\d{2}$/.test(due))throw Error('Data inválida.');

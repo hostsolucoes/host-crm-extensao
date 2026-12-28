@@ -35,3 +35,13 @@ test('bulk classification may mix untitled new contacts and existing opportuniti
  assert.deepEqual(result,{moved:1,created:2});assert.equal(d.opportunities[existing.id].title,oldTitle);
  for(const key of ['bob','charlie']){const [o]=c.forContact(d,key);assert.equal(o.title,'');assert.equal(o.unitId,'host-90');assert.equal(o.stageId,'won');}
 });
+test('board search and quick filters use contact identity and opportunity date, with unique contact counts',()=>{
+ const d=db();d.contacts.alice={key:'alice',name:'Alice',number:'5511999990000',unread:2};d.contacts.bob={key:'bob',name:'Bob',number:'5511000000001',unread:1};
+ c.setIdentity(d,'alice','Álice','Nortec');const a=c.createOrEdit(d,null,'alice',{title:'ERP',stageId:'new',unitId:'windel',action:'Ligar',due:'2026-12-28'});const b=c.createOrEdit(d,null,'alice',{title:'IA',stageId:'qualify',unitId:'host-ia',action:'Proposta',due:'2026-12-27'});
+ const all=[a,b],pending=[d.contacts.bob],at='2026-12-28';
+ const run=(q='',f='all')=>c.filterBoard(d,all,pending,q,f,at);
+ assert.deepEqual(run().counts,{all:2,unread:2,today:1,overdue:1,pending:1});assert.deepEqual(run('alice').opportunities.map(o=>o.id),[a.id,b.id]);
+ assert.deepEqual(run('Nortec','today').opportunities.map(o=>o.id),[a.id]);assert.deepEqual(run('IA','overdue').opportunities.map(o=>o.id),[b.id]);assert.equal(run('(11) 99999-0000').opportunities.length,2);
+ assert.equal(run('','pending').opportunities.length,0);assert.equal(run('','pending').pending.length,1);assert.equal(run('','unread').opportunities.length,2);
+ b.done=true;assert.equal(run('','overdue').opportunities.length,0);
+});

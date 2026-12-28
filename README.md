@@ -1,4 +1,11 @@
-# Host CRM Extension v0.4.7 — classificação rápida no Kanban
+# Host CRM Extension v0.5.0 — Design System Host e Kanban operacional
+
+## Novidades v0.5.0
+- Logo oficial Host Soluções, menu branco recolhível com preferência local, cabeçalho claro, paleta oficial roxo/petróleo, campos e estados padronizados, fontes Inter e Plus Jakarta Sans incluídas localmente com licenças OFL. O ícone da extensão usa um pictograma funcional de Kanban, sem recriar o logotipo.
+- Busca do Kanban por nome, empresa, telefone, título de oportunidade ou unidade; filtros Todos, Não lidas, Retornos hoje, Atrasados e A classificar. Contadores dos filtros representam contatos únicos dentro da busca e unidade atual. Filtros não alteram etapas; seleção invisível não é movida. O botão Limpar filtros não altera a unidade global.
+- Trecho da última mensagem nos cartões, atalhos Conversa e Retorno. Prévia lateral com resposta manual, habilitada somente após confirmação de conta e contato pelo motor existente; o envio é explicitamente acionado, com ACK e tratamento de envio incerto. Nenhum envio automático.
+- Classificação sem descrição obrigatória preservada. A tela inicial continua Conversas; uso do Kanban fica a critério do usuário.
+- Não alteramos bridge.js, background.js, cache.js, transcription.js nem WA-JS. Sem migração de dados.
 
 Atualização sobre a v0.4.6: título de oportunidade opcional, classificação individual ou em lote por confirmação curta, sem exigir preenchimento. Cartões sem título exibem apenas o indicador “Sem título”; a identificação comercial pode ser completada depois.
 
@@ -6,7 +13,7 @@ Atualização sobre a v0.4.5: ordenação automática por última atividade da c
 
 ## Instalação preservando a base atual
 1. Exporte o backup comercial na sua versão atual e copie a pasta da extensão.
-2. Extraia o ZIP. Copie **o conteúdo da pasta Host_CRM_v0.4.7 para a pasta original já carregada no Chrome**, mantendo o ID da extensão. Não desinstale a versão anterior.
+2. Extraia o ZIP. Copie **o conteúdo da pasta Host_CRM_v0.5.0 para a pasta original já carregada no Chrome**, mantendo o ID da extensão. Não desinstale a versão anterior.
 3. Em chrome://extensions, recarregue Host CRM. Recarregue WhatsApp Web e volte ao CRM. Use a mesma conta e apenas uma aba WhatsApp Web.
 4. Faça a primeira sincronização. A migração local é feita uma vez. Não copie o arquivo ZIP inteiro para o diretório de instalação; copie seu conteúdo extraído.
 5. Não volte a editar a mesma base com v0.3 após a migração. Mantenha uma cópia do backup anterior.
@@ -80,7 +87,7 @@ Atualização sobre a v0.4.5: ordenação automática por última atividade da c
 ## Testes
 - Testes de contrato com WA-JS simulado e modelo comercial (migração, múltiplas oportunidades, filtros, edição, ordenação, exclusão protegida, envio, histórico, eventos, áudio).
 - Dois smokes DOM da versão anterior com jsdom/fake-indexeddb (incluindo nome/empresa, cadastro independente, persistência após sincronização, busca, entrada posterior de novo contato, filtro, cancelamento e arrastar/criar): migração, vínculo de ficha antiga, configurações, múltiplas oportunidades, filtro, reclassificação, tarefa, envio simulado, áudio e histórico.
-- Teste adicional de renderização e navegação da agenda com DOM simulado (34 testes Node no total, agora também com movimentação em lote, renderização de seleção transcrição com HTTP simulado, preservação de scroll horizontal/vertical prévia sem trocar de conversa e ordenação por atividade). Os smokes DOM completos e teste Chromium desta versão não foram executados por falta das dependências/binário no ambiente; o script tests/ui_agenda.py está incluído para homologação local com Playwright e Chromium.
+- Teste adicional de renderização e navegação da agenda com DOM simulado (37 testes Node no total, agora também com movimentação em lote, renderização de seleção transcrição com HTTP simulado, preservação de scroll horizontal/vertical prévia sem trocar de conversa e ordenação por atividade). Os smokes DOM completos não foram executados; o teste Chromium não conseguiu iniciar porque o binário está ausente no ambiente; o script tests/ui_agenda.py está incluído para homologação local com Playwright e Chromium.
 - Sintaxe dos scripts JavaScript e integridade do ZIP conferidas.
 - Teste ainda necessário no Chrome com sessão real autorizada; nenhum envio real realizado neste ambiente.
 - Para rodar testes Node: node --test tests/*.test.cjs. O smoke DOM (tests/ui_commercial.cjs e tests/ui_pending.cjs) requerem jsdom e fake-indexeddb no ambiente de desenvolvimento; não são necessários na instalação.

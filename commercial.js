@@ -77,10 +77,28 @@ const Commercial=(()=>{
   const timestamp=c=>{const n=Number(c?.timestamp);return Number.isFinite(n)&&n>0?n:0;};
   return [...entries].sort((a,b)=>timestamp(b.contact)-timestamp(a.contact)||(rank.get(a.contact.key)??Number.MAX_SAFE_INTEGER)-(rank.get(b.contact.key)??Number.MAX_SAFE_INTEGER)||String(a.contact.key).localeCompare(String(b.contact.key))||String(a.id).localeCompare(String(b.id)));
  }
+ // Board filtering never modifies commercial records or the global business-unit filter.
+ function filterBoard(db,opportunities,pending,query='',filter='all',today=dateKey(new Date())){
+  const q=normal(query), digits=q.replace(/\D/g,''), numberQuery=!!digits&&/^[+\d().\s-]+$/.test(q);
+  function matches(c,o){
+   if(!q)return true;const m=db.meta?.[c.key]||{},u=o?db.units.find(x=>x.id===o.unitId):null;
+   const fields=[nameFor(db,c),c.name,c.number,m.company,o?.title,u?.label].map(normal);
+   return fields.some(x=>x.includes(q))||(numberQuery&&String(c.number||'').replace(/\D/g,'').includes(digits));
+  }
+  const deals=opportunities.filter(o=>db.contacts[o.contactKey]&&matches(db.contacts[o.contactKey],o));
+  const contacts=pending.filter(c=>matches(c,null));
+  const groups={all:new Set(),unread:new Set(),today:new Set(),overdue:new Set(),pending:new Set()};
+  for(const o of deals){const c=db.contacts[o.contactKey];groups.all.add(o.contactKey);if(Number(c.unread)>0)groups.unread.add(o.contactKey);if(o.action&&!o.done&&o.due===today)groups.today.add(o.contactKey);if(o.action&&!o.done&&o.due&&o.due<today)groups.overdue.add(o.contactKey);}
+  for(const c of contacts){groups.all.add(c.key);groups.pending.add(c.key);if(Number(c.unread)>0)groups.unread.add(c.key);}
+  const selected=Object.hasOwn(groups,filter)?filter:'all';
+  const matchDeal=o=>selected==='all'||selected==='unread'&&Number(db.contacts[o.contactKey].unread)>0||selected==='today'&&o.action&&!o.done&&o.due===today||selected==='overdue'&&o.action&&!o.done&&o.due&&o.due<today;
+  const matchPending=c=>selected==='all'||selected==='pending'||selected==='unread'&&Number(c.unread)>0;
+  return {opportunities:deals.filter(matchDeal),pending:contacts.filter(matchPending),counts:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.size]))};
+ }
  function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
  function monthDays(year,month){const first=new Date(year,month,1,12),start=new Date(year,month,1-(first.getDay()+6)%7,12);return Array.from({length:42},(_,i)=>{const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i,12);return {date:dateKey(d),day:d.getDate(),inMonth:d.getMonth()===first.getMonth()};});}
  function taskStatus(o,today){return o.done?'complete':!o.due?'undated':o.due<today?'overdue':o.due===today?'today':'scheduled';}
  function agendaTasks(tasks,mode,day,today){return tasks.filter(o=>mode==='overdue'?taskStatus(o,today)==='overdue':mode==='undated'?!o.due:o.due===day);}
- return {orderPipelineEntries,dateKey,monthDays,taskStatus,agendaTasks,migrate,nameFor,setIdentity,companies,forContact,matches,contactMatches,pendingContacts,entryStage,createOrEdit,move,bulkMove,saveItem,removeItem,reorder,color,initial};
+ return {filterBoard,orderPipelineEntries,dateKey,monthDays,taskStatus,agendaTasks,migrate,nameFor,setIdentity,companies,forContact,matches,contactMatches,pendingContacts,entryStage,createOrEdit,move,bulkMove,saveItem,removeItem,reorder,color,initial};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=Commercial;

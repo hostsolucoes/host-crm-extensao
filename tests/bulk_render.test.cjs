@@ -32,3 +32,10 @@ test('dragging a new contact opens a short confirmation with optional title and 
  assert.doesNotMatch(html.match(/<input id="opTitle"[^>]+>/)[0],/\brequired\b/);
  ids.bulkDialog.open=false;vm.runInContext("requestBulk([{kind:'opportunity',id:'o'}],'won')",context);assert.equal(ids.bulkDialog.open,false);assert.equal(applied[0].stage,'won');
 });
+test('official design markup and operational Kanban controls are present',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'../crm.html'),'utf8'),css=fs.readFileSync(path.join(__dirname,'../host-ds.css'),'utf8');
+ assert.match(html,/src="assets\/HOST_LOGO_OFICIAL.png"/);assert.match(html,/id="sidebarToggle"/);assert.match(html,/id="pipelineSearch"/);
+ for(const f of ['all','unread','today','overdue','pending'])assert.ok(html.includes('data-pipeline-filter="'+f+'"'));
+ assert.match(css,/#0D3B66/);assert.match(css,/#6A35D9/);assert.match(css,/PlusJakartaSans.woff/);assert.match(css,/rail\.collapsed/);
+ assert.ok(fs.existsSync(path.join(__dirname,'../assets/HOST_LOGO_OFICIAL.png')));
+});

@@ -1,1 +1,87 @@
-# host-crm-extensao
+# Host CRM Extension v0.4.6 — atualização por atividade no Kanban
+
+Atualização sobre a v0.4.5: ordenação automática por última atividade da conversa, sem alterar tela inicial ou etapas. Correção preservada sobre a v0.4.4: correção do scroll e prévia da conversa no funil. Ajuste preservado sobre a v0.4.3: transcrição sob demanda e seleção múltipla. Ajuste preservado sobre a v0.4.2: agenda mensal dos retornos comerciais. Ajuste preservado da v0.4.1: nome e empresa locais, editáveis por contato, reutilizados em todas as oportunidades. Correção preservada da v0.4: contatos sem oportunidade voltam a aparecer na coluna Novo contato, sem criar registros comerciais fictícios. Atualização comercial sobre a v0.3. O motor WA-JS 4.8.6, adaptador e comunicação da v0.3 permanecem intactos; o IndexedDB foi ampliado sem excluir o histórico existente. Não altera o CRM interno com D-API.
+
+## Instalação preservando a base atual
+1. Exporte o backup comercial na sua versão atual e copie a pasta da extensão.
+2. Extraia o ZIP. Copie **o conteúdo da pasta Host_CRM_v0.4.6 para a pasta original já carregada no Chrome**, mantendo o ID da extensão. Não desinstale a versão anterior.
+3. Em chrome://extensions, recarregue Host CRM. Recarregue WhatsApp Web e volte ao CRM. Use a mesma conta e apenas uma aba WhatsApp Web.
+4. Faça a primeira sincronização. A migração local é feita uma vez. Não copie o arquivo ZIP inteiro para o diretório de instalação; copie seu conteúdo extraído.
+5. Não volte a editar a mesma base com v0.3 após a migração. Mantenha uma cópia do backup anterior.
+
+## Cadastros
+- Funil > Configurar funil (ou Configurações > Configurar funil).
+- Unidades iniciais: Windel, Host Apps, Host IA, Host 90 e Prestadores. Elas são sugestões editáveis. Cadastre, renomeie e mude a cor.
+- Etapas iniciais são as seis já existentes no CRM; cadastre, renomeie, mude a cor e reorganize com as setas. As etapas são compartilhadas entre as unidades; cada oportunidade tem sua própria etapa.
+- Para excluir uma unidade ou etapa que possui oportunidades, reclassifique-as antes. Pelo menos uma etapa deve permanecer.
+- Filtro de unidade no topo atua em Conversas, Funil, Tarefas e Contatos. "Sem unidade" mostra oportunidades ainda não classificadas; "Sem oportunidade" mostra os contatos sem negócios cadastrados. Na ficha do contato, todas as suas oportunidades continuam visíveis.
+
+## Identificação de contatos
+- Na ficha comercial, informe Nome do contato e Empresa do cliente e clique em Salvar ficha.
+- No formulário de oportunidade, informe Nome do contato e Empresa do contato; Salvar contato registra apenas a identidade, inclusive de contatos sem oportunidade. Salvar oportunidade também salva os dados de identificação.
+- O nome local tem prioridade sobre o nome do WhatsApp na interface. Nome e empresa podem ser pesquisados em Conversas e Contatos. O número original permanece na ficha e no seletor de contato, quando disponível.
+- A empresa é um campo do contato (com sugestões de empresas já cadastradas), distinto da unidade de negócio de cada oportunidade. Não há cadastro separado de empresas nesta versão.
+- O identificador técnico WA-JS não muda; nome e empresa são armazenados em metadados locais, preservados em sincronizações e no backup comercial. Nenhum contato é alterado na agenda do WhatsApp.
+
+## Oportunidades
+- Abra a conversa e clique em Nova oportunidade na ficha; ou use Nova oportunidade no Funil para selecionar o contato.
+- Cada oportunidade tem título, unidade, etapa, observações, próxima ação, data de retorno e conclusão independente. Pode haver várias oportunidades inclusive na mesma unidade.
+- Clique no cartão do Kanban para editar, ou arraste para mudar somente sua etapa. Abrir conversa abre a conversa correspondente. A ficha de contato mantém empresa do cliente e anotações gerais separadas dos negócios.
+- Excluir uma oportunidade exige confirmação e não apaga contato ou histórico do WhatsApp.
+- O funil mostra oportunidades e cartões virtuais de contatos sem negociação na etapa Novo contato (ou na primeira etapa se Novo contato tiver sido excluída). Clique ou arraste um cartão novo para criar uma oportunidade; o formulário deve ser confirmado, e cancelar mantém o contato como novo. Ao salvar a primeira oportunidade, o cartão virtual desaparece e o cartão comercial assume seu lugar. Os cartões de novos contatos aparecem nos filtros Todas as unidades e Sem oportunidade, mas não em filtros de unidades específicas ou Sem unidade. O contador A classificar informa os novos contatos; Oportunidades conta somente registros comerciais reais. As tarefas são por oportunidade.
+
+## Atualização por atividade
+- Cada coluna do funil ordena seus cartões pela última atividade de WhatsApp, da mais recente para a mais antiga, usando a data/hora da conversa sincronizada.
+- Novas mensagens recebidas ou enviadas atualizam essa ordem na próxima sincronização automática. Todas as oportunidades do mesmo contato acompanham a atividade, cada uma em sua etapa atual.
+- Contatos não classificados e oportunidades na etapa de entrada são ordenados em conjunto. Editar uma oportunidade ou mover de etapa não simula uma nova mensagem.
+- Os cartões mostram a data/hora da última atividade e a quantidade de mensagens não lidas informada pela sessão WA-JS, quando disponível. Nenhuma mensagem é marcada como lida por essa ordenação.
+- Durante um arraste, a reordenação é adiada. Filtro, seleção e posição de scroll são preservados durante atualizações; se não houver alteração visível, o DOM não é reconstruído.
+- A tela inicial e a navegação permanecem iguais às da versão anterior.
+
+## Prévia da conversa no Kanban
+- Clique no nome/avatar de um contato em qualquer cartão para abrir uma prévia lateral, permanecendo no funil.
+- A prévia mostra até seis mensagens recentes com remetente, data/hora e transcrição já salva, quando existente. Ao consultar o WhatsApp, utiliza a operação de leitura existente, sem trocar a conversa ativa do CRM nem enviar mensagens.
+- Quando não houver acesso à sessão, usa histórico local ou a última mensagem sincronizada, indicando a origem. Não baixa mídia ou transcreve automaticamente.
+- Clique no título da oportunidade (ou em Criar oportunidade) para editar normalmente. Fechar a prévia não modifica filtros, seleção nem etapa.
+
+## Seleção múltipla no funil
+- Marcar e desmarcar cartões atualiza somente os checkboxes e o destaque de seleção, sem reconstruir as colunas.
+- Atualizações do funil preservam a posição horizontal e a posição vertical de cada coluna quando possível; se uma coluna fica menor, a posição é limitada pelo navegador.
+- Marque a caixa de seleção dos cartões desejados e arraste um dos cartões selecionados até a coluna de destino. Também é possível escolher a etapa na barra de seleção e clicar em Mover selecionados.
+- Selecionar todos visíveis respeita o filtro de unidade atual. A seleção é descartada ao trocar o filtro.
+- Oportunidades existentes mudam somente de etapa, preservando unidade, título, tarefas e contexto.
+- Para novos contatos ainda sem oportunidade, a movimentação em lote para outra etapa abre uma confirmação com título e unidade. Uma oportunidade é criada por contato somente após confirmação; cancelar não altera registros. Contatos movidos para a própria etapa de entrada permanecem sem oportunidade.
+- A movimentação combinada é validada antes de gravar, e contatos duplicados são bloqueados.
+
+## Transcrição de áudio
+1. Configurações > Configurar transcrição. Escolha API local / Host ou OpenAI.
+2. API local: informe a URL completa de um servidor já disponível, por exemplo http://localhost:8000/v1/audio/transcriptions, e o nome de modelo aceito pelo servidor. O contrato é POST multipart com file e model, retornando JSON com text (compatível com API OpenAI). A extensão não instala ou inicia o Whisper local.
+3. OpenAI: o endereço é https://api.openai.com/v1/audio/transcriptions, modelo padrão gpt-transcribe; informe sua chave de API. Pode haver cobrança. Referência: https://developers.openai.com/api/docs/guides/speech-to-text
+4. Salve e conceda a permissão do Chrome para o host selecionado. Um provedor por vez fica ativo, mas os parâmetros de ambos são conservados. Chaves são mantidas apenas na sessão do navegador; após reiniciar o Chrome ou recarregar a extensão, informe novamente se necessário.
+5. Na conversa confirmada, clique em Transcrever ao lado de Ouvir áudio. O áudio de voz normal é enviado apenas ao motor ativo, sem fallback automático. O texto e a origem ficam visíveis no histórico e são salvos no IndexedDB por conta, contato e ID da mensagem. O áudio original não é alterado. A transcrição não aplica correção automática do texto.
+6. A integração usa o limite pré-existente de 8 MB para áudio de voz (PTT) e tempo limite de três minutos de requisição ao motor. Mensagens protegidas/temporárias não são transcritas. Não há envio automático em background.
+7. Use HTTPS fora da máquina/rede privada; chaves remotas exigem HTTPS. O provedor escolhido poderá processar dados pessoais; use um endpoint autorizado e proteja a credencial. O backup comercial não inclui áudios, transcrições ou chaves.
+
+## Agenda de tarefas
+- Tarefas exibe calendário mensal com semana de segunda a domingo, navegação anterior/próximo mês e botão Hoje.
+- Cada ação com data de retorno aparece no dia correspondente, com nome do contato e status. Clique no dia para consultar todas suas tarefas; clique no cartão para editar a oportunidade.
+- O painel lateral permite concluir ou reabrir um retorno e consultar tarefas atrasadas e sem data. Em Sem data, abra a oportunidade para agendar o retorno.
+- O filtro global por unidade continua válido. Não há mudança no modelo de dados: as tarefas continuam sendo próximas ações vinculadas às oportunidades, uma por oportunidade, com data e sem horário.
+- Os retornos concluídos permanecem no calendário; os atrasados deixam a lista de atraso quando concluídos.
+
+## Migração
+- Os dados da v0.3 continuam em hostCRM.v1; configurações e oportunidades foram adicionadas à mesma estrutura. O histórico consultado continua em IndexedDB.
+- Fichas antigas que tinham etapa diferente de "Novo contato", empresa, notas ou retorno são migradas uma única vez para uma oportunidade "Oportunidade anterior" sem unidade, com etapa e retorno preservados; empresa e notas gerais permanecem no contato. Fichas sem dados comerciais não geram oportunidades automaticamente.
+- Registros de contato com chave legada (apenas nome) permanecem disponíveis para vínculo manual na ficha do contato estável. O vínculo move também as oportunidades, sem associar nomes automaticamente.
+- O backup comercial JSON v2 inclui contatos, unidades, etapas e oportunidades, mas não copia o banco IndexedDB de mensagens e não implementa importação automática.
+
+## Testes
+- Testes de contrato com WA-JS simulado e modelo comercial (migração, múltiplas oportunidades, filtros, edição, ordenação, exclusão protegida, envio, histórico, eventos, áudio).
+- Dois smokes DOM da versão anterior com jsdom/fake-indexeddb (incluindo nome/empresa, cadastro independente, persistência após sincronização, busca, entrada posterior de novo contato, filtro, cancelamento e arrastar/criar): migração, vínculo de ficha antiga, configurações, múltiplas oportunidades, filtro, reclassificação, tarefa, envio simulado, áudio e histórico.
+- Teste adicional de renderização e navegação da agenda com DOM simulado (31 testes Node no total, agora também com movimentação em lote, renderização de seleção transcrição com HTTP simulado, preservação de scroll horizontal/vertical prévia sem trocar de conversa e ordenação por atividade). Os smokes DOM completos e teste Chromium desta versão não foram executados por falta das dependências/binário no ambiente; o script tests/ui_agenda.py está incluído para homologação local com Playwright e Chromium.
+- Sintaxe dos scripts JavaScript e integridade do ZIP conferidas.
+- Teste ainda necessário no Chrome com sessão real autorizada; nenhum envio real realizado neste ambiente.
+- Para rodar testes Node: node --test tests/*.test.cjs. O smoke DOM (tests/ui_commercial.cjs e tests/ui_pending.cjs) requerem jsdom e fake-indexeddb no ambiente de desenvolvimento; não são necessários na instalação.
+
+## Limitações e segurança
+Integração independente e não oficial, sujeita a mudanças do WhatsApp Web. Somente conversas individuais existentes. Use a mesma conta da base; a extensão bloqueia divergência de conta. O histórico salva conversas consultadas, não faz cópia integral automática. A transcrição depende do provedor configurado; não foi homologada com áudio ou credenciais reais. Correção automática de português permanece fora do escopo. Dados locais do perfil Chrome: proteja o dispositivo e faça backups. Não desinstale a extensão ou limpe o perfil sem avaliar a perda de dados. WA-JS distribuído com licença Apache-2.0 e avisos de terceiros em vendor/.

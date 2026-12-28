@@ -1,0 +1,24 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),Commercial=require('../commercial.js');
+test('agenda rendering, day navigation, overdue/undated and calendar opportunity click',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'../crm.js'),'utf8');
+ const start=source.indexOf('let agendaDate=localDate()'),end=source.indexOf('function renderContacts()',start);
+ assert(start>=0&&end>start);
+ const el=(dataset={})=>({dataset,innerHTML:'',textContent:'',listeners:{},classList:{toggle(){}},setAttribute(){},addEventListener(type,fn){this.listeners[type]=fn;}});
+ const ids=Object.fromEntries(['taskStats','agendaMonth','agendaDays','agendaDetailTitle','agendaDetailCount','taskList','agendaPrev','agendaNext','agendaToday'].map(id=>[id,el()]));
+ const tabs=['day','overdue','undated'].map(agendaMode=>el({agendaMode}));
+ const tasks=[{id:'a',contactKey:'c',title:'ERP',action:'Ligar',due:'2026-12-28',unitId:'windel'},{id:'b',contactKey:'c',title:'ERP',action:'Cobrar',due:'2026-12-27',unitId:'windel'},{id:'u',contactKey:'c',title:'ERP',action:'Agendar',due:'',unitId:'windel'},{id:'d',contactKey:'c',title:'ERP',action:'Concluída',due:'2026-12-28',done:true,unitId:'windel'}];
+ let opened;
+ const context={Commercial,Date,localDate:()=>'2026-12-28',visibleOpps:()=>tasks,$:id=>ids[id],document:{querySelectorAll:()=>tabs},db:{contacts:{c:{key:'c',name:'Bruno'}}},displayName:c=>c.name,meta:()=>({company:'Host'}),unitFor:()=>({label:'Windel'}),E:s=>String(s??''),formatDate:s=>s,icon:()=>'',openOpportunity:id=>{opened=id}};
+ vm.createContext(context);vm.runInContext(source.slice(start,end)+'\nrenderTasks();',context);
+ assert.equal((ids.agendaDays.innerHTML.match(/class="agenda-cell/g)||[]).length,42);
+ assert.match(ids.taskList.innerHTML,/Ligar/);assert.match(ids.taskList.innerHTML,/Bruno · Host/);assert.match(ids.taskList.innerHTML,/Concluída/);
+ assert.match(ids.agendaDays.innerHTML,/agenda-event overdue/);
+ tabs[1].listeners.click();assert.match(ids.taskList.innerHTML,/Cobrar/);assert.doesNotMatch(ids.taskList.innerHTML,/Ligar/);
+ tasks[1].done=true;vm.runInContext('renderTasks()',context);assert.doesNotMatch(ids.taskList.innerHTML,/Cobrar/);
+ tabs[2].listeners.click();assert.match(ids.taskList.innerHTML,/Agendar/);
+ ids.agendaNext.listeners.click();assert.match(ids.agendaMonth.textContent,/janeiro de 2027/);
+ ids.agendaPrev.listeners.click();assert.match(ids.agendaMonth.textContent,/dezembro de 2026/);
+ ids.agendaToday.listeners.click();assert.match(ids.taskList.innerHTML,/Ligar/);
+ ids.agendaDays.listeners.click({target:{closest:selector=>selector==='[data-opportunity]'?null:{dataset:{agendaDate:'2026-12-27'}}}});assert.match(ids.taskList.innerHTML,/Cobrar/);
+ ids.agendaDays.listeners.click({target:{closest:selector=>selector==='[data-opportunity]'?{dataset:{opportunity:'a'}}:null}});assert.equal(opened,'a');
+});

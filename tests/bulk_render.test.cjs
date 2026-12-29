@@ -39,3 +39,14 @@ test('official design markup and operational Kanban controls are present',()=>{
  assert.match(css,/#0D3B66/);assert.match(css,/#6A35D9/);assert.match(css,/PlusJakartaSans.woff/);assert.match(css,/rail\.collapsed/);
  assert.ok(fs.existsSync(path.join(__dirname,'../assets/HOST_LOGO_OFICIAL.png')));
 });
+test('column selection checks only its cards and toggles independently; navigation and individual move are available',()=>{
+ const src=fs.readFileSync(path.join(__dirname,'../crm.js'),'utf8'),html=fs.readFileSync(path.join(__dirname,'../crm.html'),'utf8');
+ const start=src.indexOf('function selectLane('),end=src.indexOf('let individualMove=',start);
+ const map=new Map([['contact:outside',{kind:'contact',id:'outside'}]]);
+ const boxes=[{dataset:{selectKind:'contact',selectId:'a'}},{dataset:{selectKind:'opportunity',selectId:'b'}}];
+ const ctx={pipelineSelection:map,pipelineToken:(kind,id)=>kind+':'+id,updatePipelineSelection(){},lane:{querySelectorAll:()=>boxes}};
+ vm.createContext(ctx);vm.runInContext(src.slice(start,end)+'selectLane(lane,true)',ctx);
+ assert.equal(map.size,3);vm.runInContext('selectLane(lane,false)',ctx);assert.deepEqual([...map.keys()],['contact:outside']);
+ for(const id of ['pipelineJump','pipelineLeft','pipelineRight','moveDestination','moveForm'])assert.match(html,new RegExp('id="'+id+'"'));
+ assert.match(src,/data-move-kind=/);assert.match(src,/data-lane-select=/);assert.match(src,/requestBulk\(\[item\],stage\)/);
+});

@@ -1,4 +1,23 @@
-# Host CRM Extension v0.5.0 — Design System Host e Kanban operacional
+# Host CRM Extension v0.6.0 — Kanban, agendamento e configuração local
+
+## Novidades v0.6.0
+- Cards compactos, área de clique de seleção ampliada, selecionar todos os cartões visíveis de uma etapa, Mover para por cartão, navegação por setas e seletor Ir para etapa fora do scroll, seleção em lote acessível sem arrastar. Preserva filtros, ordenação, dados e confirmação de classificação.
+- Agendar mensagens de texto a partir de Conversas ou da prévia do Kanban. Tarefas > Mensagens agendadas permite visualizar status e cancelar pendentes. Chrome aberto e exatamente uma sessão WhatsApp Web conectada à mesma conta são necessários. A extensão tenta enviar no horário (alarme a cada minuto, tolerância máxima de 2 minutos); horário perdido ou falha não é reenviado. ACK obrigatório; envio interrompido ou não confirmado fica Não confirmado para conferência manual. Não há D-API, envio de mídia ou disparo em lote.
+- Transcrição por .env opcional: chave e configuração lidas pelo pequeno relay Python no computador, sem colocar chave no navegador. A integração manual anterior continua disponível.
+
+### Transcrição por .env (Windows)
+1. No diretório original da extensão, execute `powershell -ExecutionPolicy Bypass -File .\run_transcricao.ps1`. Na primeira vez cria .env a partir de .env.example se ausente, sem sobrescrever configuração existente. Requer Python 3.10+.
+2. Edite .env: CRM_EXTENSION_ID (em chrome://extensions), TRANSCRIPTION_PROVIDER=openai, TRANSCRIPTION_MODEL=gpt-transcribe, OPENAI_API_KEY. Para motor local/Host, provider=local, URL completa TRANSCRIPTION_ENDPOINT, modelo e TRANSCRIPTION_API_KEY se necessário. Não compartilhe o .env.
+3. Execute novamente o script, deixe aberto quando quiser transcrever. No CRM abra Configurações > Configurar transcrição > Usar configuração .env local > Salvar. Conceda a permissão do host local solicitada. A origem autorizada é apenas o ID da extensão e o serviço escuta somente 127.0.0.1:8765; não publique a porta. Sem dependências Python adicionais. Se alterar .env, o relay relê a configuração a cada requisição.
+4. O envio agendado WA-JS não depende do relay. Se já possui API Host com credenciais no servidor, continue usando o perfil manual API local/Host sem executar o relay.
+
+### Atualização e validação
+Atualize via Git na mesma pasta carregada no Chrome, mantendo ID e perfil. Exporte backup comercial antes, recarregue a extensão e aceite a permissão de alarmes, se solicitada. Não remova a extensão. Rollback de código para v0.5.0 preserva dados comerciais mas não executa os agendamentos da v0.6.0; cancele pendências antes de retornar e confira status incertos. Agendamentos ficam no armazenamento local separado e não entram no backup comercial.
+Testes Node e Python: `node --test tests/*.test.cjs`, `python tests/transcription_proxy_test.py`. Teste real de sessão, Chrome e OpenAI ainda necessário; nenhum envio real realizado.
+
+---
+
+## Histórico v0.5.0 — Design System Host e Kanban operacional
 
 ## Novidades v0.5.0
 - Logo oficial Host Soluções, menu branco recolhível com preferência local, cabeçalho claro, paleta oficial roxo/petróleo, campos e estados padronizados, fontes Inter e Plus Jakarta Sans incluídas localmente com licenças OFL. O ícone da extensão usa um pictograma funcional de Kanban, sem recriar o logotipo.
@@ -11,7 +30,7 @@ Atualização sobre a v0.4.6: título de oportunidade opcional, classificação 
 
 Atualização sobre a v0.4.5: ordenação automática por última atividade da conversa, sem alterar tela inicial ou etapas. Correção preservada sobre a v0.4.4: correção do scroll e prévia da conversa no funil. Ajuste preservado sobre a v0.4.3: transcrição sob demanda e seleção múltipla. Ajuste preservado sobre a v0.4.2: agenda mensal dos retornos comerciais. Ajuste preservado da v0.4.1: nome e empresa locais, editáveis por contato, reutilizados em todas as oportunidades. Correção preservada da v0.4: contatos sem oportunidade voltam a aparecer na coluna Novo contato, sem criar registros comerciais fictícios. Atualização comercial sobre a v0.3. O motor WA-JS 4.8.6, adaptador e comunicação da v0.3 permanecem intactos; o IndexedDB foi ampliado sem excluir o histórico existente. Não altera o CRM interno com D-API.
 
-## Instalação preservando a base atual
+## Instalação preservando a base atual (histórico v0.5.0)
 1. Exporte o backup comercial na sua versão atual e copie a pasta da extensão.
 2. Extraia o ZIP. Copie **o conteúdo da pasta Host_CRM_v0.5.0 para a pasta original já carregada no Chrome**, mantendo o ID da extensão. Não desinstale a versão anterior.
 3. Em chrome://extensions, recarregue Host CRM. Recarregue WhatsApp Web e volte ao CRM. Use a mesma conta e apenas uma aba WhatsApp Web.
@@ -62,7 +81,7 @@ Atualização sobre a v0.4.5: ordenação automática por última atividade da c
 - Para novos contatos ainda sem oportunidade, a movimentação em lote para outra etapa abre uma confirmação com título e unidade opcionais. Uma oportunidade é criada por contato somente após confirmação; cancelar não altera registros. Contatos movidos para a própria etapa de entrada permanecem sem oportunidade.
 - A movimentação combinada é validada antes de gravar, e contatos duplicados são bloqueados.
 
-## Transcrição de áudio
+## Transcrição de áudio (modo manual legado, ainda disponível)
 1. Configurações > Configurar transcrição. Escolha API local / Host ou OpenAI.
 2. API local: informe a URL completa de um servidor já disponível, por exemplo http://localhost:8000/v1/audio/transcriptions, e o nome de modelo aceito pelo servidor. O contrato é POST multipart com file e model, retornando JSON com text (compatível com API OpenAI). A extensão não instala ou inicia o Whisper local.
 3. OpenAI: o endereço é https://api.openai.com/v1/audio/transcriptions, modelo padrão gpt-transcribe; informe sua chave de API. Pode haver cobrança. Referência: https://developers.openai.com/api/docs/guides/speech-to-text

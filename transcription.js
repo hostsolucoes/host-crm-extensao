@@ -29,7 +29,7 @@ const Transcription=(()=>{
   const text=typeof result?.text==='string'?result.text.trim():'';
   if(!text)throw Error('O motor não retornou texto. Verifique se há fala no áudio.');
   if(text.length>100000)throw Error('A transcrição excede o tamanho permitido.');
-  return {text,provider:c.provider,model:c.model,createdAt:Date.now()};
+  return {text,provider:c.provider,model:c.endpoint==='http://127.0.0.1:8765/v1/audio/transcriptions'&&c.model==='env'&&typeof result.model==='string'?result.model.slice(0,150):c.model,createdAt:Date.now()};
  }
  return {OPENAI,config,payload,transcribe};
 })();

@@ -1,12 +1,12 @@
 // WA-JS adapter, executed in the authenticated WhatsApp Web MAIN world.
 (() => {
 'use strict';
-if(window.__hostCRM03?.version==='0.3.0') return;
-const w=window.WPP, version='0.3.0', individual=id=>typeof id==='string'&&/^\d+(?:[.:]\d+)?@(c\.us|lid)$/.test(id);
+if(window.__hostCRM03?.version==='0.3.1') return;
+const w=window.WPP, version='0.3.1', individual=id=>typeof id==='string'&&/^\d+(?:[.:]\d+)?@(c\.us|lid)$/.test(id);
 const wid=x=>typeof x==='string'?x:(typeof x?._serialized==='string'?x._serialized:'');
 const str=(x,n=6000)=>typeof x==='string'?x.slice(0,n):'';
 const err=(code,error)=>({ok:false,code,error});
-const errorCodes={NO_ACCOUNT:'Não foi possível identificar a conta.',ACCOUNT_CHANGED:'Conta diferente da base local. Use outro perfil Chrome.',NOT_FOUND:'Conversa não localizada na sessão atual.',BAD_KEY:'Identidade do contato inválida.',WAJS_CALL_FAILED:'Falha na operação WA-JS. Consulte o diagnóstico.',SEND_UNCERTAIN:'Envio não confirmado. Verifique no WhatsApp antes de reenviar.',NO_AUDIO:'Áudio indisponível ou protegido.',TOO_LARGE:'Áudio acima de 8 MB. Abra no WhatsApp.',LOADING:'Aguardando o motor WA-JS.',LOGIN:'Autentique a sessão do WhatsApp.',BAD_TEXT:'Mensagem inválida.',BUSY:'Operação em andamento.'};
+const errorCodes={NO_ACCOUNT:'Não foi possível identificar a conta.',ACCOUNT_CHANGED:'Conta diferente da base local. Use outro perfil Chrome.',NOT_FOUND:'Conversa não localizada na sessão atual.',BAD_KEY:'Identidade do contato inválida.',WAJS_CALL_FAILED:'Falha na operação WA-JS. Consulte o diagnóstico.',SEND_UNCERTAIN:'Envio não confirmado. Verifique no WhatsApp antes de reenviar.',NO_AUDIO:'Áudio indisponível ou protegido.',TOO_LARGE:'Áudio acima de 8 MB. Abra no WhatsApp.',LOADING:'Aguardando o motor WA-JS.',LOGIN:'Autentique a sessão do WhatsApp.',BAD_TEXT:'Mensagem inválida.',BUSY:'Operação em andamento.',ACTION_UNCERTAIN:'Ação não confirmada. Confira no WhatsApp antes de repetir.',UNSUPPORTED:'Função indisponível no motor WA-JS.'};
 const fail=code=>err(code,errorCodes[code]||'Falha na operação.');
 const status=()=>{if(!w?.loader?.isReady)return 'loading';return w.conn?.isAuthenticated?.()?'connected':'login';};
 const account=()=>wid(w.conn.getMyUserWid());
@@ -69,6 +69,28 @@ async function dispatch(command,p={}){
  if(!p.account||p.account!==a)return fail('ACCOUNT_CHANGED');
  if(command==='OPEN_CHAT'||command==='READ_MORE'){
   const r=await read(p.key,command==='READ_MORE'?p.before:undefined);return account()!==a?fail('ACCOUNT_CHANGED'):r.ok?{...base,...r}:r;
+ }
+ if(['ARCHIVE_CHAT','UNARCHIVE_CHAT','DELETE_CHAT'].includes(command)){
+  if(sendBusy)return fail('BUSY');sendBusy=true;
+  try{
+   const id=chatId(p.key);if(!id||!await getChat(p.key))return fail('NOT_FOUND');
+   if(account()!==a)return fail('ACCOUNT_CHANGED');
+   if(command==='DELETE_CHAT'){
+    if(p.confirmDelete!==true)return err('CONFIRM_REQUIRED','Confirmação de exclusão obrigatória.');
+    if(typeof w.chat.delete!=='function')return fail('UNSUPPORTED');
+    const result=await w.chat.delete(id);
+    if(account()!==a||wid(result?.wid)!==id||Number(result?.status)!==200)return fail('ACTION_UNCERTAIN');
+    // The API returns status 200 by default when no delete promise is exposed.
+    // Confirm that the conversation is actually absent; no repeat on uncertainty.
+    if(await getChat(p.key)){if(typeof setTimeout==='function')await new Promise(resolve=>setTimeout(resolve,350));if(account()!==a||await getChat(p.key))return fail('ACTION_UNCERTAIN');}
+   }else{
+    if(typeof w.chat.archive!=='function')return fail('UNSUPPORTED');
+    const archive=command==='ARCHIVE_CHAT',result=await w.chat.archive(id,archive);
+    if(account()!==a||wid(result?.wid)!==id||result?.archive!==archive)return fail('ACTION_UNCERTAIN');
+   }
+   if(account()!==a)return fail('ACTION_UNCERTAIN');
+   seq++;return {...base,seq,action:command,key:p.key};
+  }catch{return fail('ACTION_UNCERTAIN');}finally{sendBusy=false;}
  }
  if(command==='SEND_TEXT'){
   if(sendBusy)return fail('BUSY');sendBusy=true;

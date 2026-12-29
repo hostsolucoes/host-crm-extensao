@@ -21,3 +21,26 @@ test('audio is requested explicitly and checked by message/chat ID',async()=>{co
 test('protected and temporary audio not exposed',async()=>{const f=fixture();f.voice.isViewOnce=true;assert.equal((await f.run('AUDIO',{account:me,key:k,messageId:f.voice.id._serialized})).code,'NO_AUDIO');const r=await f.run('OPEN_CHAT',{account:me,key:k});assert.equal(r.active.messages[1].protected,true);assert.equal(r.active.messages[1].voice,false);});
 test('diagnostic excludes identifiers and content',async()=>{const f=fixture();const r=await f.run('DIAGNOSTIC');assert(!JSON.stringify(r).includes('@'));assert(!JSON.stringify(r).includes('Teste'));});
 test('history merges by stable ID',()=>{const {mergeMessageRows}=require('../cache.js');assert.deepEqual(mergeMessageRows([{id:'1',timestamp:2,text:'old'}],[{id:'1',timestamp:2,text:'new'},{id:'2',timestamp:1}]).map(m=>m.id),['2','1']);});
+test('archive and unarchive use exact stable id and verify result',async()=>{
+ const f=fixture();f.w.chat.archive=async(id,archive)=>{f.calls.push(['archive',id,archive]);return {wid:{_serialized:id},archive}};
+ assert.equal((await f.run('ARCHIVE_CHAT',{account:me,key:k})).action,'ARCHIVE_CHAT');
+ assert.equal((await f.run('UNARCHIVE_CHAT',{account:me,key:k})).action,'UNARCHIVE_CHAT');
+ assert.deepEqual(f.calls,[['archive',a,true],['archive',a,false]]);
+ assert.equal((await f.run('ARCHIVE_CHAT',{account:b,key:k})).code,'ACCOUNT_CHANGED');
+ f.w.chat.archive=async()=>({wid:{_serialized:b},archive:true});
+ assert.equal((await f.run('ARCHIVE_CHAT',{account:me,key:k})).code,'ACTION_UNCERTAIN');
+});
+test('delete requires explicit confirmation, exact account and postcondition; never retry',async()=>{
+ const f=fixture();let gone=false;
+ const oldList=f.w.chat.list;f.w.chat.list=async()=>{const rows=await oldList();return gone?rows.filter(c=>c.id._serialized!==a):rows;};
+ f.w.chat.delete=async(id)=>{f.calls.push(['delete',id]);gone=true;return {wid:{_serialized:id},status:200}};
+ assert.equal((await f.run('DELETE_CHAT',{account:me,key:k})).code,'CONFIRM_REQUIRED');assert.equal(f.calls.length,0);
+ assert.equal((await f.run('DELETE_CHAT',{account:b,key:k,confirmDelete:true})).code,'ACCOUNT_CHANGED');assert.equal(f.calls.length,0);
+ assert.equal((await f.run('DELETE_CHAT',{account:me,key:k,confirmDelete:true})).action,'DELETE_CHAT');
+ assert.deepEqual(f.calls,[['delete',a]]);
+ assert.equal((await f.run('DELETE_CHAT',{account:me,key:k,confirmDelete:true})).code,'NOT_FOUND');
+ assert.equal(f.calls.length,1);
+ const g=fixture();g.w.chat.delete=async(id)=>{g.calls.push(['delete',id]);return {wid:{_serialized:id},status:200}};
+ assert.equal((await g.run('DELETE_CHAT',{account:me,key:k,confirmDelete:true})).code,'ACTION_UNCERTAIN');
+ assert.equal(g.calls.length,1);
+});

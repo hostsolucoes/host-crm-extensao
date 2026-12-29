@@ -1,7 +1,7 @@
 'use strict';
 importScripts('scheduler.js');
 const CRM_URL=chrome.runtime.getURL('crm.html'),WA_URL='https://web.whatsapp.com/';
-const COMMANDS=new Set(['STATUS','EVENTS','SNAPSHOT','LIST','OPEN_CHAT','SEND_TEXT','READ_MORE','AUDIO','DIAGNOSTIC']);
+const COMMANDS=new Set(['STATUS','EVENTS','SNAPSHOT','LIST','OPEN_CHAT','SEND_TEXT','READ_MORE','AUDIO','DIAGNOSTIC','ARCHIVE_CHAT','UNARCHIVE_CHAT','DELETE_CHAT']);
 let init=null;
 async function getWhatsApp({create=false,focus=false}={}){
  const tabs=await chrome.tabs.query({url:'https://web.whatsapp.com/*'});
@@ -19,13 +19,22 @@ async function ensure(id){
  if(!check||check.bad)throw Object.assign(Error('Origem inválida.'),{code:'WRONG_ORIGIN'});
  if(check.installed&&check.version!=='4.8.6')throw Object.assign(Error('Outra versão WA-JS está carregada. Recarregue o WhatsApp.'),{code:'VERSION_CONFLICT'});
  if(!check.installed)await chrome.scripting.executeScript({target:{tabId:id},world:'MAIN',files:['vendor/wppconnect-wa.js']});
- if(check.bridge!=='0.3.0')await chrome.scripting.executeScript({target:{tabId:id},world:'MAIN',files:['bridge.js']});
+ if(check.bridge!=='0.3.1')await chrome.scripting.executeScript({target:{tabId:id},world:'MAIN',files:['bridge.js']});
 }
 async function route(msg,sender){
  if(sender.url!==CRM_URL)return {ok:false,error:'Origem não autorizada.'};
  if(msg.type==='CRM_OPEN_WA'||msg.type==='CRM_CONNECT'){await getWhatsApp({create:true,focus:msg.type==='CRM_OPEN_WA'});return {ok:true};}
  if(msg.type==='CRM_SCHEDULE')return scheduleRequest(msg);
  if(msg.type!=='CRM_BRIDGE'||!COMMANDS.has(msg.command))return {ok:false,error:'Comando inválido.'};
+ if(['ARCHIVE_CHAT','DELETE_CHAT'].includes(msg.command)){
+  const payload=msg.payload||{};
+  return serializeSchedule(async()=>{
+   const db=(await chrome.storage.local.get('hostCRM.v1'))['hostCRM.v1'];
+   if(!db?.account||payload.account!==db.account||!db.contacts?.[payload.key]||db.contacts[payload.key].legacy)return {ok:false,code:'ACCOUNT_CHANGED',error:'Conta ou contato não confirmado.'};
+   const rows=await readSchedule();if(rows.some(j=>j.account===payload.account&&j.key===payload.key&&['pending','sending'].includes(j.status)))return {ok:false,code:'HAS_SCHEDULE',error:'Cancele primeiro os agendamentos pendentes deste contato.'};
+   return callBridge(msg.command,payload);
+  });
+ }
  return callBridge(msg.command,msg.payload||{});
 }
 async function callBridge(command,payload){
@@ -71,7 +80,7 @@ async function tickSchedule(){
    const job=await serializeSchedule(async()=>{
     const rows=await readSchedule(),j=rows.find(x=>x.id===id&&x.status==='pending');if(!j)return null;
     const now=Date.now(),db=(await chrome.storage.local.get('hostCRM.v1'))['hostCRM.v1'];
-    if(now-j.due>Scheduler.GRACE||db?.account!==j.account||!db.contacts?.[j.key]||db.contacts[j.key].linkedTo){
+    if(now-j.due>Scheduler.GRACE||db?.account!==j.account||!db.contacts?.[j.key]||db.contacts[j.key].linkedTo||db.contacts[j.key].crmDisposition){
      Object.assign(j,Scheduler.expire(j,now));await writeSchedule(rows);return null;
     }
     j.status='sending';await writeSchedule(rows);return {...j};

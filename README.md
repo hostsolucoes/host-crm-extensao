@@ -1,4 +1,17 @@
-# Host CRM Extension v0.6.0 — Kanban, agendamento e configuração local
+# Host CRM Extension v0.6.1 — Limpeza de conversas
+
+## Novidades v0.6.1
+- Em cada cartão do Kanban, use o menu **⋯**. Na seleção em massa, use Gerenciar conversas. As ações são feitas por contato único, mesmo com múltiplas oportunidades.
+- **Ignorar no CRM**: oculta das listas, do Kanban e da agenda comercial sem alterar o WhatsApp. Persiste após sincronização.
+- **Arquivar no WhatsApp**: chama WPP.chat.archive na sessão existente, verifica ID e resultado, depois oculta no CRM. Em Conversas ocultas, Desarquivar reverte a ação.
+- **Excluir conversa do WhatsApp**: confirmação explícita, chama WPP.chat.delete e só marca como excluída quando status 200, ID e ausência na lista forem confirmados. Não repete o comando automaticamente. Falha/incerteza aparece por contato; em caso incerto, para o lote para conferência. A ficha comercial, oportunidades, tarefas e cache local não são apagados; em Conversas ocultas, Reexibir ficha não recupera mensagens excluídas no WhatsApp. Nova atividade posterior à exclusão pode reexibir o contato.
+- Agendamentos de texto pendentes devem ser cancelados antes da limpeza; o agendador não envia para contatos ocultos. Ação destrutiva nunca executada automaticamente. WA-JS 4.8.6 preservado; apenas adaptador atualizado para 0.3.1.
+- Testes JavaScript de contrato/modelo e Python; homologação real de arquivamento/exclusão e interface ainda obrigatória. Use uma conversa de teste descartável antes de limpar em massa.
+- Atualize no mesmo diretório, mantendo o ID da extensão, .env e perfil. Exporte o backup comercial; recarregue a extensão e o WhatsApp Web para garantir o carregamento do adaptador atualizado.
+
+---
+
+## Histórico v0.6.0 — Kanban, agendamento e configuração local
 
 ## Novidades v0.6.0
 - Cards compactos, área de clique de seleção ampliada, selecionar todos os cartões visíveis de uma etapa, Mover para por cartão, navegação por setas e seletor Ir para etapa fora do scroll, seleção em lote acessível sem arrastar. Preserva filtros, ordenação, dados e confirmação de classificação.

@@ -6,7 +6,7 @@ const Scheduler=(()=>{
  const realAccount=a=>typeof a==='string'&&/^\d+(?:[.:]\d+)?@(c\.us|lid)$/.test(a);
  function create(input,db,now=Date.now(),id=crypto.randomUUID()){
   const {account,key,text,due}=input||{};
-  if(!realAccount(account)||account!==db?.account||!realKey(key)||!db.contacts?.[key]||db.contacts[key].legacy||db.contacts[key].linkedTo)throw Error('Conta ou contato não confirmado.');
+  if(!realAccount(account)||account!==db?.account||!realKey(key)||!db.contacts?.[key]||db.contacts[key].legacy||db.contacts[key].linkedTo||db.contacts[key].crmDisposition)throw Error('Conta ou contato não confirmado.');
   if(typeof text!=='string'||!text.trim()||text.length>6000)throw Error('Informe uma mensagem de até 6000 caracteres.');
   if(!Number.isSafeInteger(due)||due<=now)throw Error('Escolha uma data e hora futuras.');
   return {id,account,key,text,due,createdAt:now,status:'pending'};
